@@ -50,7 +50,8 @@ td.nt{color:var(--mute);font-size:13.5px}
 .avday h3{display:flex;gap:10px;align-items:center;text-transform:none;letter-spacing:0;color:var(--ink);font-size:16px;margin:16px 0 4px}
 .avday table{margin-left:28px;width:calc(100% - 28px)}
 footer{margin-top:18px;color:var(--mute);font-size:12.5px}
-@media(max-width:700px){table{table-layout:auto}th:nth-child(5),td.nt{display:none}.avday table{margin-left:0;width:100%}.ampm{grid-template-columns:1fr}}
+tr.ntr{display:none}
+@media(max-width:700px){table{table-layout:auto}th:nth-child(5),td.nt{display:none}tr.ntr{display:table-row}tr.ntr td{padding:0 8px 6px;color:var(--mute);font-size:13px;line-height:1.3}.avday table{margin-left:0;width:100%}.ampm{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -69,7 +70,7 @@ const ui = {date: today(), view: 'day', q: ''};
 const plain = t => /plastic|ophthalm|closed|neurosurg/i.test(t || '');
 const cls = r => /^[DMR]/.test(r) ? r[0] : 'X';
 const cell = (items, r, span) => `<td class="sl ${cls(r)}"${span ? ' colspan="2"' : ''}>${items.length ? items.map(x => x.n ? `${plain(x.n) ? `<span>${esc(x.n)}</span>` : `<b>${esc(x.n)}</b>`}${x.l ? `<small>${esc(x.l)}</small>` : ''}` : x.av ? `<span class="av">${esc(x.t)}</span>` : plain(x.t) ? `<span>${esc(x.t)}</span>` : `<b>${esc(x.t)}</b>`).join('<br>') : ''}</td>`;
-const rowHtml = x => `<tr><td class="rm ${cls(x.r)}">${esc(x.r)}</td>${x.ad ? cell(x.am, x.r, true) : cell(x.am, x.r) + cell(x.pm, x.r)}<td class="fin">${esc(x.f)}</td><td class="nt">${esc(x.nt)}</td></tr>`;
+const rowHtml = x => `<tr><td class="rm ${cls(x.r)}">${esc(x.r)}</td>${x.ad ? cell(x.am, x.r, true) : cell(x.am, x.r) + cell(x.pm, x.r)}<td class="fin">${esc(x.f)}</td><td class="nt">${esc(x.nt)}</td></tr>${x.nt ? `<tr class="ntr"><td colspan="5">${esc(x.nt)}</td></tr>` : ''}`;
 const table = rows => `<table><thead><tr><th style="width:62px">Theatre</th><th>Morning</th><th>Afternoon</th><th style="width:64px">Finish</th><th style="width:42%;text-align:left;padding-left:8px">Notes</th></tr></thead><tbody>${rows.map(rowHtml).join('')}</tbody></table>`;
 const isAv = x => x.am.concat(x.pm).some(i => i.av);
 const words = x => [x.r, x.f, x.nt].concat(...[x.am, x.pm].map(L => L.map(i => [i.n, i.l, i.t].filter(Boolean).join(' ')))).join(' ');
