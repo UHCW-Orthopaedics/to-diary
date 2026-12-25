@@ -8,9 +8,9 @@ TAGS = """<!-- pwa -->
 <meta name="apple-mobile-web-app-title" content="T+O Diary">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="theme-color" content="#f5f6f8">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
-<link rel="icon" type="image/png" href="favicon.png">
-<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
+<link rel="icon" type="image/png" href="favicon.png?v=2">
+<link rel="manifest" href="manifest.webmanifest?v=2">
 <!-- /pwa -->
 """
 p = sys.argv[1]; s = open(p, encoding='utf-8').read()
