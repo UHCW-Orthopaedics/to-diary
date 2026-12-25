@@ -19,6 +19,9 @@
 *{box-sizing:border-box}
 body{margin:0;font:15px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--soft)}
 .wrap{max-width:1180px;margin:0 auto;padding:18px 16px 40px}
+.stick{position:sticky;top:0;z-index:20;background:var(--soft);margin:-18px -16px 0;padding:18px 16px 0;box-shadow:0 6px 8px -8px rgba(0,0,0,.25)}
+@media(max-width:700px){.stick{padding-top:10px}.stick h1{font-size:22px}.stick .datebig{font-size:19px}.stick .controls{padding:6px 0}}
+@media(max-height:520px){.stick{position:static;box-shadow:none}}
 header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:end;border-bottom:3px solid var(--ink);padding-bottom:12px}
 h1{font:800 clamp(28px,3.6vw,40px)/1.05 system-ui,sans-serif;letter-spacing:-.02em;margin:0}
 .sub{color:var(--mute);margin:4px 0 0}
@@ -129,10 +132,10 @@ document.addEventListener('visibilitychange', () => { if (document.hidden) awayA
 addEventListener('pageshow', e => { if (e.persisted) toToday(true); refresh(false); });
 function render(){
   const d = ui.date, D = G.days[iso(d)], isT = iso(d) === iso(today());
-  app.innerHTML = `<div class="wrap"><header><div><h1>UHCW Trauma + Orthopaedic Diary</h1><p class="sub">Theatre lists · <span id="upd" role="status">${esc(updText())}</span></p></div>
+  app.innerHTML = `<div class="wrap"><div class="stick"><header><div><h1>UHCW Trauma + Orthopaedic Diary</h1><p class="sub">Theatre lists · <span id="upd" role="status">${esc(updText())}</span></p></div>
    <div class="datebar"><span class="datebig">${esc(fmtLong(d))}</span>${D ? `<span class="wk">Departmental week ${D.w}</span>` : ''}</div></header>
    <div class="controls"><button class="btn" data-step="-7" title="Back 7 days">◀◀</button><button class="btn" data-step="-1" aria-label="Previous day">◀</button><input type="date" id="pick" value="${iso(d)}" min="${first}" max="${last}" aria-label="Date"><button class="btn" data-step="1" aria-label="Next day">▶</button><button class="btn" data-step="7" title="Forward 7 days">▶▶</button><button class="btn${isT ? ' today' : ''}" id="today">Today</button>
-   <span style="flex:1"></span><button class="btn" data-view="avail">Show Available</button><button class="btn" data-view="find">Search</button>${canRefresh ? '<button class="btn" id="refresh">Refresh</button>' : ''}</div>
+   <span style="flex:1"></span><button class="btn" data-view="avail">Show Available</button><button class="btn" data-view="find">Search</button>${canRefresh ? '<button class="btn" id="refresh">Refresh</button>' : ''}</div></div>
    ${ui.view === 'day' ? dayView() : listView(ui.view)}
    <footer>Copied from the department diary at ${esc(G.built)}. View only.</footer></div>`;
 }
