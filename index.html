@@ -135,7 +135,7 @@ function render(){
   app.innerHTML = `<div class="wrap"><div class="stick"><header><div><h1>UHCW Trauma + Orthopaedic Diary</h1><p class="sub">Theatre lists · <span id="upd" role="status">${esc(updText())}</span></p></div>
    <div class="datebar"><span class="datebig">${esc(fmtLong(d))}</span>${D ? `<span class="wk">Departmental week ${D.w}</span>` : ''}</div></header>
    <div class="controls"><button class="btn" data-step="-7" title="Back 7 days">◀◀</button><button class="btn" data-step="-1" aria-label="Previous day">◀</button><input type="date" id="pick" value="${iso(d)}" min="${first}" max="${last}" aria-label="Date"><button class="btn" data-step="1" aria-label="Next day">▶</button><button class="btn" data-step="7" title="Forward 7 days">▶▶</button><button class="btn${isT ? ' today' : ''}" id="today">Today</button>
-   <span style="flex:1"></span><button class="btn" data-view="avail">Show Available</button><button class="btn" data-view="find">Search</button>${canRefresh ? '<button class="btn" id="refresh">Refresh</button>' : ''}</div></div>
+   <span style="flex:1"></span>${ui.view === 'avail' ? '<button class="btn" data-view="back">Show Diary</button>' : '<button class="btn" data-view="avail">Show Available</button>'}<button class="btn" data-view="find">Search</button>${canRefresh ? '<button class="btn" id="refresh">Refresh</button>' : ''}</div></div>
    ${ui.view === 'day' ? dayView() : listView(ui.view)}
    <footer>Copied from the department diary at ${esc(G.built)}. View only.</footer></div>`;
 }
@@ -143,7 +143,9 @@ app.addEventListener('click', e => { const t = e.target.closest('button'); if (!
   if (t.dataset.step) { ui.date = addD(ui.date, +t.dataset.step); ui.view = 'day'; render(); }
   else if (t.id === 'refresh') { ui.date = today(); render(); refresh(true); }
   else if (t.id === 'today') { ui.date = today(); ui.view = 'day'; render(); }
-  else if (t.dataset.view) { ui.view = t.dataset.view; if (t.dataset.view === 'find') ui.q = ''; render(); scrollTo(0, 0); if (ui.view === 'find') app.querySelector('#fq')?.focus(); }
+  else if (t.dataset.view === 'back' || (t.dataset.view === 'day' && ui.view === 'avail' && ui.back)) { const b = ui.back || {view: 'day', date: ui.date, q: '', y: 0}; ui.back = null;
+    ui.view = b.view; ui.date = b.date; ui.q = b.q; render(); scrollTo(0, b.y); }
+  else if (t.dataset.view) { if (t.dataset.view === 'avail' && ui.view !== 'avail') ui.back = {view: ui.view, date: ui.date, q: ui.q, y: scrollY}; ui.view = t.dataset.view; if (t.dataset.view === 'find') ui.q = ''; render(); scrollTo(0, 0); if (ui.view === 'find') app.querySelector('#fq')?.focus(); }
   else if (t.dataset.go) { ui.date = parse(t.dataset.go); ui.view = 'day'; render(); scrollTo(0, 0); } });
 app.addEventListener('change', e => { if (e.target.id === 'pick' && e.target.value) { ui.date = parse(e.target.value); ui.view = 'day'; render(); } });
 app.addEventListener('submit', e => { e.preventDefault();
