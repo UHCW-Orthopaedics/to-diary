@@ -44,6 +44,7 @@ h1{font:800 clamp(28px,3.6vw,40px)/1.05 system-ui,sans-serif;letter-spacing:-.02
 .dp{position:relative;display:inline-flex;align-items:stretch;flex:none;min-height:36px;border:1.5px solid var(--line);border-radius:10px;background:#fff}
 .dp:focus-within{outline:2px solid #3a63c9;outline-offset:2px}
 .dp.bad{border-color:var(--av)}
+.longdate #pick{width:calc(11ch + 10px)!important}
 #pick{flex:none;width:calc(7.6ch + 10px);min-height:0;margin:0;padding:0 0 0 8px;border:0;border-radius:0;background:none;font:inherit;font-size:14px;color:inherit;font-variant-numeric:tabular-nums;outline:0}
 .dp .cal{position:relative;display:grid;place-items:center;flex:none;width:26px;color:var(--mute)}
 .dp .cal:hover{color:var(--ink)}
@@ -99,7 +100,10 @@ const addD = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n, 
 // Same date n months on; the 31st becomes the last day of a shorter month.
 const addM = (d, n) => { const x = new Date(d.getFullYear(), d.getMonth() + n, 1, 12); x.setDate(Math.min(d.getDate(), new Date(x.getFullYear(), x.getMonth() + 1, 0).getDate())); return x; };
 const fmtLong = d => d.toLocaleDateString('en-GB', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
-const fmtPick = d => `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getFullYear()).slice(-2)}`;
+// Short 26/12/26 on the GitHub Pages app; 26/Dec/2026 everywhere else.
+const shortDate = /\.github\.io$/.test(location.hostname);
+document.documentElement.classList.toggle('longdate', !shortDate);
+const fmtPick = d => shortDate ? `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}/${String(d.getFullYear()).slice(-2)}` : `${String(d.getDate()).padStart(2, '0')}/${['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]}/${d.getFullYear()}`;
 const CAL = '<svg viewBox="0 0 20 20" width="16" height="16" aria-hidden="true"><path fill-rule="evenodd" d="M6 2v2H4.5A1.5 1.5 0 003 5.5v10A1.5 1.5 0 004.5 17h11a1.5 1.5 0 001.5-1.5v-10A1.5 1.5 0 0015.5 4H14V2h-1.5v2h-5V2H6zM4.5 8.5h11v7h-11v-7z" fill="currentColor"/></svg>';
 // Reads a typed date: 26/12/26, 26/12/'26, 26/12/2026, 26.12.26, 261226 or 26 Dec 26. With no year it takes the one nearest the date on show.
 const readPick = (v, ref) => {
