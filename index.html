@@ -112,14 +112,15 @@ const BHX = {};
 const bankHol = d => { const y = d.getFullYear(), D = (m, n) => new Date(y, m, n, 12), H = {}, set = (x, n) => { H[iso(x)] = n; }, sub = ' (substitute day)';
   const a = y % 19, b = Math.floor(y / 100), c = y % 100, h = (19 * a + b - Math.floor(b / 4) - Math.floor((b - Math.floor((b + 8) / 25) + 1) / 3) + 15) % 30, l = (32 + 2 * (b % 4) + 2 * Math.floor(c / 4) - h - c % 4) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), e = h + l - 7 * m + 114;
   const easter = D(Math.floor(e / 31) - 1, e % 31 + 1), ny = D(0, 1).getDay(), x = D(11, 25).getDay();
-  set(D(0, ny === 6 ? 3 : ny === 0 ? 2 : 1), "New Year's Day" + (ny % 6 ? '' : sub));
-  set(addD(easter, -2), 'Good Friday'); set(addD(easter, 1), 'Easter Monday');
+  set(D(0, ny === 6 ? 3 : ny === 0 ? 2 : 1), "New Year's Day" + (ny % 6 ? '' : sub)); if (ny % 6 === 0) set(D(0, 1), "New Year's Day");
+  set(addD(easter, -2), 'Good Friday'); set(easter, 'Easter Sunday'); set(addD(easter, 1), 'Easter Monday');
   const back = t => addD(t, -((t.getDay() + 6) % 7));
-  set(back(D(4, 7)), 'Early May'); set(back(D(4, 31)), 'Spring'); set(back(D(7, 31)), 'Summer');
+  [D(4, 7), D(4, 31), D(7, 31)].forEach(t => set(back(t), 'Bank holiday'));
   set(D(11, x % 6 ? 25 : 27), 'Christmas Day' + (x % 6 ? '' : sub));
   set(D(11, x === 5 || x === 6 ? 28 : 26), 'Boxing Day' + (x === 5 || x === 6 ? sub : ''));
+  if (x % 6 === 0) set(D(11, 25), 'Christmas Day'); if (x === 5 || x === 6) set(D(11, 26), 'Boxing Day'); /* the day itself, when the holiday moves to a weekday */
   return BHX[iso(d)] || H[iso(d)] || ''; };
-const bhPill = d => { const n = bankHol(d); return n ? `<span class="wk bh" title="${esc(n)}">Bank holiday<span class="bhn">: ${esc(n)}</span></span>` : ''; };
+const bhPill = d => { const n = bankHol(d); return n ? `<span class="wk bh" title="${esc(n)}">${esc(n).replace(' (substitute day)', '<span class="bhn"> (substitute day)</span>')}</span>` : ''; };
 // The GitHub Pages app shows 26/12/2026 and has one-day buttons only on computers (touch screens swipe); everywhere else shows 26/Dec/2026 and has them.
 const isApp = /\.github\.io$/.test(location.hostname);
 document.documentElement.classList.toggle('longdate', !isApp);
